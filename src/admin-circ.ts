@@ -27,7 +27,7 @@ export async function renderCirc(): Promise<void> {
     $('#lbody').innerHTML = loans.map(row).join('') || '<tr><td colspan="6">Tidak ada data.</td></tr>';
     const box = $('#lready');
     box.hidden = ready.length === 0;
-    box.innerHTML = `<h3>📦 Siap diambil (${ready.length})</h3><ul class="rows">${ready
+    box.innerHTML = `<h3>Siap diambil (${ready.length})</h3><ul class="rows">${ready
       .map((r) => `<li class="row-card ready"><div><b>${esc(r.user.name)}</b> <small>${esc(r.user.memberNo ?? '')}</small><small>${esc(r.book.title)} · ditahan sampai ${fmtDate(r.holdUntil)}</small></div></li>`)
       .join('')}</ul>`;
   } catch (e) {

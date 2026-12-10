@@ -38,6 +38,12 @@ export interface Reports {
 }
 export interface BookQuery { q: string; category: string; sort: string; avail: boolean; page: number }
 
+export interface Site {
+  name: string; address: string; phone: string; email: string; instagram: string; timezone: string;
+  weekdayOpen: string; weekdayClose: string; weekendOpen: string; weekendClose: string;
+}
+export interface Rules { loanDays: number; maxActiveLoans: number; maxRenewals: number; finePerDay: number; holdDays: number; maxReservations: number }
+
 const ROLE: Record<UserRow['role'], Role> = { ADMIN: 'Admin', STAFF: 'Pustakawan', MEMBER: 'Anggota' };
 const toBook = (r: BookRow): Book => ({
   id: r.id, t: r.title, a: r.author, c: r.category, y: r.year, s: r.stock, i: r.isbn,
@@ -166,3 +172,9 @@ export const createLoan = (memberNo: string, bookId: number): Promise<{ loan: Lo
 export const returnLoan = (id: string): Promise<{ loan: LoanView }> => call(`/api/loans?id=${id}&action=return`, { method: 'PATCH' });
 export const renewLoan = (id: string): Promise<{ loan: LoanView }> => call(`/api/loans?id=${id}&action=renew`, { method: 'PATCH' });
 export const getReports = (): Promise<Reports> => call('/api/reports');
+
+/* ---------- Informasi perpustakaan ---------- */
+export const getSite = (fresh = false): Promise<{ site: Site; rules: Rules }> => call(`/api/site${fresh ? `?t=${Date.now()}` : ''}`, { priority: 'high' });
+export async function saveSite(site: Site): Promise<Site> {
+  return (await call<{ site: Site }>('/api/site', { method: 'PUT', json: site })).site;
+}

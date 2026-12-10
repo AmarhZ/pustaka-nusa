@@ -1,4 +1,5 @@
 import { ApiError, register } from './api';
+import { initChrome } from './chrome';
 import { $, initTheme } from './shared';
 
 const form = $<HTMLFormElement>('#f');
@@ -13,7 +14,7 @@ form.addEventListener('submit', async (ev: SubmitEvent) => {
   btn.disabled = true;
   try {
     await register(v('#name').trim(), v('#email'), v('#p'), v('#website'));
-    form.innerHTML = `<h2>Pendaftaran diterima ✓</h2>
+    form.innerHTML = `<h2>Pendaftaran diterima</h2>
       <p>Akun Anda akan aktif setelah diverifikasi petugas perpustakaan. Bawa identitas (KTP / kartu pelajar) saat berkunjung agar akun dapat segera disetujui.</p>
       <a class="btn" href="/login" style="text-align:center;text-decoration:none">Ke halaman masuk</a>`;
   } catch (e) {
@@ -22,3 +23,4 @@ form.addEventListener('submit', async (ev: SubmitEvent) => {
   }
 });
 initTheme();
+void initChrome();

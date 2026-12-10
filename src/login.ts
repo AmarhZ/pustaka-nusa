@@ -1,4 +1,5 @@
 import { ApiError, login } from './api';
+import { initChrome } from './chrome';
 import { $, initTheme } from './shared';
 
 const form = $<HTMLFormElement>('#f');
@@ -27,3 +28,4 @@ form.addEventListener('submit', async (ev: SubmitEvent) => {
   }
 });
 initTheme();
+void initChrome();

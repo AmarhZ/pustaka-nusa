@@ -35,10 +35,6 @@ export interface Slide {
 }
 
 export const CATS: Category[] = ['Fiksi', 'Sains', 'Sejarah', 'Teknologi', 'Anak', 'Bisnis'];
-export const ICON: Record<Category, string> = {
-  Fiksi: '📖', Sains: '🔭', Sejarah: '🏛️', Teknologi: '💻', Anak: '🧸', Bisnis: '📈',
-};
-
 /* ---------- DOM helpers ---------- */
 export function $<T extends HTMLElement = HTMLElement>(sel: string): T {
   const el = document.querySelector<T>(sel);
@@ -93,11 +89,11 @@ export function initTheme(): void {
 }
 
 /** Hanya izinkan #anchor, /path, atau http(s):// (cegah javascript:). */
-export const safeLink = (l: string): string => (/^(#|\/|https?:\/\/)/.test(l) ? l : '#cari');
+export const safeLink = (l: string): string => (/^(#|\/|https?:\/\/)/.test(l) ? l : '#katalog');
 
 export function slideHtml(s: Slide, i: number, total: number): string {
   const h = 'h2';
-  const img = `<img src="${esc(s.img)}" alt="" width="1600" height="900"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+  const img = `<img src="${esc(s.img)}" alt="" width="1600" height="700" loading="lazy">`;
   const eyebrow = s.eyebrow ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : '';
   return `<li class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${total}">
     ${img}
@@ -112,12 +108,8 @@ export const rupiah = (n: number): string => `Rp ${n.toLocaleString('id-ID')}`;
 export const fmtDate = (d: string | Date | null): string =>
   d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
 
-/** Gradasi sampul buatan untuk buku tanpa foto sampul. */
-export const coverBg = (title: string): string => {
-  const h = hue(title);
-  return `linear-gradient(135deg,hsl(${255 + (h % 50)} 34% 62%),hsl(${255 + ((h + 20) % 50)} 38% 42%))`;
-};
-export function coverHtml(b: { t: string; c: Category; cover: string | null }): string {
-  const img = b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
-  return `<div class="cover" style="background:${coverBg(b.t)}"><span>${ICON[b.c] ?? '📕'}</span>${img}</div>`;
+/** Sampul bertipografi: tiga warna dari palet, punggung buku di kiri. Bila ada foto sampul, foto yang tampil. */
+export function coverHtml(b: { id: number; c: Category; cover: string | null }): string {
+  const img = b.cover ? `<img src="${esc(b.cover)}" alt="" width="200" height="300" loading="lazy" referrerpolicy="no-referrer">` : '';
+  return `<div class="cover cv${b.id % 3}">${img ? '' : `<span class="cv-cat">${esc(b.c)}</span>`}${img}</div>`;
 }

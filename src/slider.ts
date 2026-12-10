@@ -56,7 +56,7 @@ export function initSlider(root: HTMLElement): void {
   }
 
   function paintPause(): void {
-    pauseBtn!.textContent = userPaused ? '▶ Putar' : '⏸ Jeda';
+    pauseBtn!.textContent = userPaused ? 'Putar' : 'Jeda';
     pauseBtn!.setAttribute('aria-pressed', String(userPaused));
   }
 

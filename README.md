@@ -1,4 +1,4 @@
-# Pustaka Nusa (TypeScript + Prisma Postgres + Vercel)
+# Perpustakaan (TypeScript + Prisma Postgres + Vercel)
 
 ```
 src/       frontend TypeScript (landing, login, admin, klien API, slider)
@@ -43,10 +43,14 @@ Cukup `git push`: build menjalankan `prisma migrate deploy` (tabel Loan/Reservat
    npm install
    npx vercel link
    npx vercel env pull .env.local
-   npm run db:seed                     # isi data awal (sekali saja)
+   npm run db:seed                     # opsional: 10 buku CONTOH (ISBN karangan). Hapus sebelum dipakai sungguhan
    ADMIN_EMAIL=anda@contoh.com ADMIN_PASSWORD='kata-sandi-min-10-karakter' ADMIN_NAME='Nama Anda' npm run create-admin
    ```
-5. Buka `/login` dan masuk.
+5. Buka `/login`, masuk, lalu isi menu **Informasi perpustakaan** (nama, alamat, kontak, jam buka). Beranda hanya menampilkan data yang Anda isi; tidak ada data bawaan.
+6. Bagian **Sorotan** di beranda muncul setelah Anda mengunggah foto di menu *Sorotan beranda*.
 
 ## Perintah
 `npm run typecheck` · `npm run build` · `npm run db:migrate` · `npm run db:seed` · `npm run db:studio` · `npm run create-admin`
+
+## Desain
+Arah, palet, huruf, dan alasan tiap keputusan ada di `DESIGN.md` (disusun dengan aturan plugin anti-slop).

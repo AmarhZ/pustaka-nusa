@@ -49,7 +49,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     }
     if (req.method === 'DELETE') {
-      if ((await prisma().slide.count()) <= 1) { json(res, 400, { error: 'Minimal harus ada 1 slide' }); return; }
       const old = await prisma().slide.findUnique({ where: { id }, select: { imageUrl: true } });
       await prisma().slide.delete({ where: { id } });
       await dropImage(old?.imageUrl);

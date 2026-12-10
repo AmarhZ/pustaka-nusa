@@ -135,3 +135,19 @@ model Reservation {
   @@index([bookId, status])
   @@index([userId, status])
 }
+
+/// Informasi perpustakaan yang diisi pengelola lewat admin (satu baris, id = 1).
+model Site {
+  id           Int      @id @default(1)
+  name         String   @default("Perpustakaan")
+  address      String   @default("")
+  phone        String   @default("")
+  email        String   @default("")
+  instagram    String   @default("")
+  timezone     String   @default("Asia/Jayapura")
+  weekdayOpen  String   @default("")
+  weekdayClose String   @default("")
+  weekendOpen  String   @default("")
+  weekendClose String   @default("")
+  updatedAt    DateTime @updatedAt
+}

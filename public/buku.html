@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Detail buku, ketersediaan, dan reservasi di Pustaka Nusa.">
-<title>Detail Buku – Pustaka Nusa</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E📚%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Detail buku, ketersediaan, dan reservasi.">
+<title>Detail buku | Perpustakaan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%226%22 y=%224%22 width=%2212%22 height=%2224%22 rx=%222%22 fill=%22%232f2758%22/%3E%3Crect x=%2220%22 y=%224%22 width=%226%22 height=%2224%22 rx=%222%22 fill=%22%23A599C9%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Merriweather:wght@700;900&display=swap">
 <link rel="stylesheet" href="/common.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="/">📚 Pustaka Nusa</a>
- <nav><a href="/#layanan">Layanan</a><a href="/#cari">Katalog</a><a href="/#info">Informasi</a></nav>
- <div class="hactions"><button class="btn ghost sm" id="theme" aria-label="Ganti tema">🌓</button><a class="btn sm" href="/akun">Akun Saya</a></div></div></header>
-<main class="wrap" id="detail"><p class="status">Memuat buku…</p></main>
-<footer><div class="wrap">
- <div><h3 style="color:#fff">📚 Pustaka Nusa</h3><p>Rumah bagi pembaca dan pemimpi.</p></div>
- <div><b>Kontak</b><a href="mailto:halo@pustakanusa.id">halo@pustakanusa.id</a><a href="tel:+62901000000">+62 901 000 000</a></div>
- <div><b>Media Sosial</b><a href="#beranda">Instagram</a><a href="#beranda">YouTube</a><a href="#beranda">X / Twitter</a></div>
-</div></footer>
+<a class="skip" href="#main">Lewati ke isi halaman</a>
+<header class="top"><div class="wrap">
+ <a class="logo js-name" href="/">Perpustakaan</a>
+ <nav aria-label="Utama"><a href="/#katalog">Katalog</a><a href="/#layanan">Layanan</a><a href="/#informasi">Informasi</a></nav>
+ <div class="hactions"><button class="btn ghost sm" id="theme" type="button" aria-label="Ganti tema terang atau gelap">Tema</button><a class="link-plain" href="/login" data-prefetch>Masuk</a><a class="btn sm" href="/daftar" data-prefetch>Daftar anggota</a></div>
+</div></header>
+<main class="wrap" id="detail"><p class="status" role="status">Memuat buku...</p></main>
+<footer class="foot"><div class="wrap foot-in"><p class="foot-name js-name">Perpustakaan</p><ul class="foot-links" id="foot-links"></ul></div></footer>
 <script src="/buku.js"></script>
 </body>
 </html>

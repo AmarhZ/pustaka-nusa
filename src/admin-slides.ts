@@ -51,7 +51,7 @@ export function renderSlideList(): void {
     <button class="btn sm danger" data-sdel="${s.id}">Hapus</button>
   </div></li>`,
     )
-    .join('');
+    .join('') || '<li class="muted">Belum ada slide. Bagian Sorotan di beranda disembunyikan.</li>';
 }
 
 async function reload(): Promise<void> {
@@ -145,7 +145,6 @@ export async function initSlideAdmin(): Promise<void> {
       if (s) openForm(s);
     }
     if (d.sdel) {
-      if (slides.length <= 1) { toast('Minimal harus ada 1 slide'); return; }
       if (!confirm('Hapus slide ini?')) return;
       try {
         await deleteSlide(Number(d.sdel));
@@ -204,7 +203,7 @@ export async function initSlideAdmin(): Promise<void> {
       const saved = id ? await updateSlide(id, data) : await createSlide(data);
       slides = id ? slides.map((s) => (s.id === id ? saved : s)) : [...slides, saved];
       vt(renderSlideList);
-      toast('Slide tersimpan ✓');
+      toast('Slide tersimpan');
       closeForm();
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Gagal menyimpan slide');

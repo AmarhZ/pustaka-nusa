@@ -2,6 +2,8 @@ import {
   addMember, createBook, deleteBook, listBooks, listUsers, logout, lookupIsbn, setUserActive, updateBook, uploadImage,
 } from './api';
 import { initCirc, renderCirc } from './admin-circ';
+import { initSite, renderSite } from './admin-site';
+import { initChrome } from './chrome';
 import { initCsv } from './admin-csv';
 import { renderReports } from './admin-reports';
 import { compress, initSlideAdmin, renderSlideList } from './admin-slides';
@@ -61,10 +63,14 @@ async function guard<T>(p: Promise<T>): Promise<T | undefined> {
 /* ---------- Tab / modul (view transitions) ---------- */
 function showTab(name: string): void {
   vt(() => {
-    $$<HTMLButtonElement>('.side button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    $$<HTMLButtonElement>('.side button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.tab === name);
+      if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     $$('[data-p]').forEach((p) => { p.hidden = p.dataset.p !== name; });
     if (name === 'dash') renderStats();
     if (name === 'banner') renderSlideList();
+    if (name === 'site') void renderSite();
     if (name === 'circ') void renderCirc();
     if (name === 'reports') void renderReports();
   });
@@ -96,7 +102,7 @@ function renderStats(): void {
   const max = Math.max(1, ...counts);
   $('#chart').innerHTML = CATS.map(
     (c, i) =>
-      `<div class="row"><span>${c}</span><div class="track"><div class="fill" style="width:${((counts[i] ?? 0) / max) * 100}%"></div></div><b>${counts[i]}</b></div>`,
+      `<div class="row"><span>${c}</span><div class="bar-track"><div class="bar-fill" style="width:${((counts[i] ?? 0) / max) * 100}%"></div></div><b>${counts[i]}</b></div>`,
   ).join('');
 }
 
@@ -123,6 +129,7 @@ $$<HTMLTableCellElement>('th[data-s]').forEach((th) =>
     const key = th.dataset.s as SortKey;
     sortDir = sortKey === key ? (sortDir === 1 ? -1 : 1) : 1;
     sortKey = key;
+    $$('th[data-s]').forEach((x) => x.setAttribute('aria-sort', x === th ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'));
     vt(renderList);
   }),
 );
@@ -195,7 +202,7 @@ form.addEventListener('submit', async (e: SubmitEvent) => {
   const saved = await guard(id ? updateBook(id, data) : createBook(data));
   if (!saved) return;
   books = id ? books.map((b) => (b.id === id ? saved : b)) : [...books, saved];
-  toast('Buku tersimpan ✓');
+  toast('Buku tersimpan');
   resetForm();
   renderList();
   showTab('buku');
@@ -269,6 +276,8 @@ async function main(): Promise<void> {
   initTheme();
   fillCats(acat, true);
   fillCats(fc, false);
+  void initChrome();
+  initSite();
   initCirc();
   initBookExtras();
   const [b, u] = await Promise.all([guard(listBooks()), guard(listUsers()), initSlideAdmin()]);

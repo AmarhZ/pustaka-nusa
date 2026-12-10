@@ -1,6 +1,7 @@
 import qrcode from 'qrcode-generator';
 import { ApiError, cancelReservation, getMe, logout, renewMine } from './api';
 import type { LoanView, ReservationView } from './api';
+import { initChrome } from './chrome';
 import { $, esc, fmtDate, initTheme, rupiah, toast } from './shared';
 
 const root = $('#akun');
@@ -40,7 +41,7 @@ async function load(): Promise<void> {
       <div><p class="eyebrow">Kartu Anggota</p><h2>${esc(profile.name)}</h2><p class="mno">${esc(profile.memberNo ?? '-')}</p><small>${esc(profile.email)}</small></div>
       <div class="qr">${profile.memberNo ? qrSvg(profile.memberNo) : ''}</div>
     </div>
-    <div class="akun-actions"><button class="btn ghost" id="print">🖨 Cetak kartu</button><button class="btn ghost" id="out">Keluar</button></div>
+    <div class="akun-actions"><button class="btn ghost" id="print">Cetak kartu</button><button class="btn ghost" id="out">Keluar</button></div>
   </div>
   <section><h2 class="sec-title">Pinjaman Saya (${active.length})</h2><ul class="rows">${active.map(loanRow).join('') || '<li class="empty">Belum ada pinjaman aktif.</li>'}</ul></section>
   <section><h2 class="sec-title">Reservasi (${reservations.length})</h2><ul class="rows">${reservations.map(resRow).join('') || '<li class="empty">Tidak ada reservasi.</li>'}</ul></section>
@@ -60,4 +61,5 @@ root.addEventListener('click', async (e) => {
 });
 
 initTheme();
+void initChrome();
 load().catch((err) => { if (!(err instanceof ApiError && err.status === 401)) root.innerHTML = '<p>Gagal memuat data akun.</p>'; });
