@@ -22,6 +22,8 @@
   <button data-tab="dash" class="on">📊 Dashboard</button>
   <button data-tab="buku">📚 Daftar Buku</button>
   <button data-tab="form">➕ Tambah/Edit</button>
+  <button data-tab="circ">🔁 Sirkulasi</button>
+  <button data-tab="reports">📈 Laporan</button>
   <button data-tab="banner">🖼️ Banner Beranda</button>
   <button data-tab="user">👥 Pengguna</button>
  </aside>
@@ -34,8 +36,9 @@
   <section data-p="buku" style="padding:0" hidden>
    <h2 class="sec-title">Daftar Buku</h2>
    <div class="bar"><input id="aq" placeholder="Filter judul/penulis…"><select id="acat"></select></div>
+   <div class="bar"><a class="btn ghost sm" href="/api/books?action=export">⬇ Ekspor CSV</a><button type="button" class="btn ghost sm" id="csv-tpl">📄 Template CSV</button><label class="btn ghost sm">⬆ Impor CSV<input type="file" id="csv-file" accept=".csv,text/csv" hidden></label><span id="csv-msg" style="color:var(--muted);font-size:.85rem;align-self:center"></span></div>
    <div class="tw"><table><thead><tr>
-    <th data-s="t">Judul ↕</th><th data-s="a">Penulis ↕</th><th data-s="c">Kategori ↕</th><th data-s="y">Tahun ↕</th><th data-s="s">Stok ↕</th><th>Aksi</th></tr></thead>
+    <th data-s="t">Judul ↕</th><th data-s="a">Penulis ↕</th><th data-s="c">Kategori ↕</th><th data-s="y">Tahun ↕</th><th data-s="s">Eksemplar ↕</th><th>Aksi</th></tr></thead>
     <tbody id="abody"></tbody></table></div>
   </section>
   <section data-p="form" style="padding:0" hidden>
@@ -47,9 +50,38 @@
     <label>Kategori<select id="fc" required></select><span class="err"></span></label>
     <label>ISBN (10/13 digit)<input id="fi" required pattern="\d{10}|\d{13}" inputmode="numeric"><span class="err"></span></label>
     <label>Tahun<input id="fy" type="number" min="1900" max="2026" required><span class="err"></span></label>
-    <label>Stok<input id="fs" type="number" min="0" max="999" required><span class="err"></span></label>
+    <label>Jumlah eksemplar<input id="fs" type="number" min="0" max="999" required><span class="err"></span></label>
+    <div class="full"><button type="button" class="btn ghost sm" id="fisbn">🔎 Isi otomatis dari ISBN</button> <span id="fisbn-msg" style="color:var(--muted);font-size:.85rem"></span></div>
+    <label>Penerbit<input id="fp" maxlength="120"><span class="err"></span></label>
+    <label>Jumlah halaman<input id="fpg" type="number" min="1" max="20000"><span class="err"></span></label>
+    <label class="full">Sinopsis<textarea id="fsyn" rows="4" maxlength="4000"></textarea></label>
+    <label class="full">Sampul buku (JPG/PNG/WebP, otomatis dikompres)<input type="file" id="fcover" accept="image/jpeg,image/png,image/webp"></label>
+    <div class="full"><img id="fcprev" alt="Pratinjau sampul" hidden style="max-height:180px;border-radius:8px"></div>
     <div class="full"><button class="btn">Simpan</button> <button type="button" class="btn ghost" id="fr">Reset</button></div>
    </form></div>
+  </section>
+  <section data-p="circ" style="padding:0" hidden>
+   <h2 class="sec-title">Sirkulasi</h2>
+   <div class="f card"><h3 style="margin-bottom:1rem">Pinjamkan buku</h3>
+    <form id="lf" novalidate>
+     <label>Anggota (nama / email / no. anggota)<input id="lmem" autocomplete="off" placeholder="PN-123456 atau ketik nama…"><div class="suggest" id="lmem-s"></div></label>
+     <label>Buku (judul / ISBN)<input id="lbook" autocomplete="off" placeholder="Ketik judul buku…"><div class="suggest" id="lbook-s"></div></label>
+     <div class="full"><button class="btn">Pinjamkan (14 hari)</button> <span id="lmsg" style="color:var(--danger);font-size:.85rem"></span></div>
+    </form></div>
+   <div class="card" id="lready" hidden style="margin-top:1rem"></div>
+   <div class="bar" style="margin-top:1rem"><select id="lstatus"><option value="active">Sedang dipinjam</option><option value="overdue">Terlambat</option><option value="history">Riwayat</option></select><input id="lq" placeholder="Cari anggota / judul…"><a class="btn ghost sm" href="/api/loans?action=export">⬇ Ekspor CSV</a></div>
+   <div class="tw"><table><thead><tr><th>Anggota</th><th>Buku</th><th>Dipinjam</th><th>Jatuh tempo</th><th>Denda</th><th>Aksi</th></tr></thead><tbody id="lbody"></tbody></table></div>
+  </section>
+  <section data-p="reports" style="padding:0" hidden>
+   <h2 class="sec-title">Laporan</h2>
+   <div class="stats" id="rstats"></div>
+   <div class="rgrid">
+    <div class="card"><h3>Peminjaman 6 bulan terakhir</h3><div class="chart" id="rmonths"></div></div>
+    <div class="card"><h3>Kategori terpopuler (90 hari)</h3><div class="chart" id="rcat"></div></div>
+    <div class="card"><h3>Buku terpopuler (90 hari)</h3><ol class="toplist" id="rtop"></ol></div>
+   </div>
+   <h3 style="margin:1.4rem 0 .6rem">Pinjaman terlambat</h3>
+   <div class="tw"><table><thead><tr><th>Anggota</th><th>Buku</th><th>Jatuh tempo</th><th>Terlambat</th><th>Denda</th></tr></thead><tbody id="rover"></tbody></table></div>
   </section>
   <section data-p="banner" style="padding:0" hidden>
    <h2 class="sec-title">Banner Beranda</h2>
@@ -74,7 +106,11 @@
   </section>
   <section data-p="user" style="padding:0" hidden>
    <h2 class="sec-title">Pengguna</h2>
-   <div class="tw"><table><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th></tr></thead><tbody id="ubody"></tbody></table></div>
+   <div class="f card" style="margin-bottom:1rem"><h3 style="margin-bottom:1rem">Tambah anggota (daftar di meja petugas)</h3>
+    <form id="mf"><label>Nama<input id="mname" required minlength="2"></label><label>Email<input id="memail" type="email" required></label>
+     <label>Kata sandi sementara<input id="mpass" type="password" required minlength="8" autocomplete="new-password"></label>
+     <div class="full"><button class="btn">Tambah anggota</button> <small style="color:var(--muted)">Anggota yang mendaftar sendiri muncul di bawah dengan tombol "Setujui".</small></div></form></div>
+   <div class="tw"><table><thead><tr><th>Nama</th><th>Email</th><th>No. Anggota</th><th>Peran</th><th>Status</th></tr></thead><tbody id="ubody"></tbody></table></div>
   </section>
  </div>
 </div></main>

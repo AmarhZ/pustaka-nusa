@@ -6,3 +6,6 @@ api/_lib/generated
 public/landing.js
 public/login.js
 private/app.js
+public/daftar.js
+public/buku.js
+public/akun.js

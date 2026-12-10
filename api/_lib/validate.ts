@@ -2,7 +2,10 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export const CATEGORIES = ['Fiksi', 'Sains', 'Sejarah', 'Teknologi', 'Anak', 'Bisnis'] as const;
 export type CategoryName = (typeof CATEGORIES)[number];
-export interface BookInput { title: string; author: string; category: CategoryName; year: number; stock: number; isbn: string }
+export interface BookInput {
+  title: string; author: string; category: CategoryName; year: number; stock: number; isbn: string;
+  publisher: string; pages: number | null; synopsis: string; coverUrl: string | null;
+}
 export interface SlideInput {
   imageUrl: string; eyebrow: string; title: string; body: string; buttonLabel: string; buttonLink: string;
 }
@@ -31,7 +34,15 @@ export function parseBook(input: unknown): Result<BookInput> {
   if (year === null) return { ok: false, error: 'Tahun harus 1900–2100' };
   if (stock === null) return { ok: false, error: 'Stok harus 0–999' };
   if (!isbn) return { ok: false, error: 'ISBN harus 10 atau 13 digit' };
-  return { ok: true, value: { title, author, category: o.category, year, stock, isbn } };
+  const publisher = o.publisher === undefined || o.publisher === null || o.publisher === '' ? '' : text(o.publisher, 0, 120);
+  const synopsis = o.synopsis === undefined || o.synopsis === null || o.synopsis === '' ? '' : text(o.synopsis, 0, 4000);
+  const pages = o.pages === undefined || o.pages === null || o.pages === '' ? null : int(o.pages, 1, 20000);
+  const coverUrl = o.coverUrl === undefined || o.coverUrl === null || o.coverUrl === '' ? null : text(o.coverUrl, 1, 2048);
+  if (publisher === null) return { ok: false, error: 'Penerbit maksimal 120 karakter' };
+  if (synopsis === null) return { ok: false, error: 'Sinopsis maksimal 4000 karakter' };
+  if (o.pages !== undefined && o.pages !== null && o.pages !== '' && pages === null) return { ok: false, error: 'Jumlah halaman harus 1–20000' };
+  if (coverUrl !== null && !/^(https:\/\/|\/api\/image\?id=)\S+$/.test(coverUrl)) return { ok: false, error: 'URL sampul harus https:// atau hasil unggahan' };
+  return { ok: true, value: { title, author, category: o.category, year, stock, isbn, publisher, pages, synopsis, coverUrl } };
 }
 
 export function parseSlide(input: unknown): Result<SlideInput> {
@@ -49,4 +60,16 @@ export function parseSlide(input: unknown): Result<SlideInput> {
   if (!buttonLabel) return { ok: false, error: 'Teks tombol harus 1–30 karakter' };
   if (!buttonLink || !/^(#|\/|https?:\/\/)\S*$/.test(buttonLink)) return { ok: false, error: 'Tautan harus #bagian, /halaman, atau https://…' };
   return { ok: true, value: { imageUrl, eyebrow, title, body, buttonLabel, buttonLink } };
+}
+
+export interface MemberInput { name: string; email: string; password: string }
+export function parseMember(input: unknown): Result<MemberInput> {
+  const o = obj(input);
+  const name = text(o.name, 2, 80);
+  const email = typeof o.email === 'string' ? o.email.trim().toLowerCase() : '';
+  const password = typeof o.password === 'string' ? o.password : '';
+  if (!name) return { ok: false, error: 'Nama harus 2–80 karakter' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { ok: false, error: 'Email tidak valid' };
+  if (password.length < 8 || password.length > 200) return { ok: false, error: 'Kata sandi minimal 8 karakter' };
+  return { ok: true, value: { name, email, password } };
 }

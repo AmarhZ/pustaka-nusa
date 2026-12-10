@@ -34,8 +34,11 @@ model User {
   active       Boolean   @default(true)
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
+  memberNo     String?   @unique
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  loans        Loan[]
+  reservations Reservation[]
 }
 
 /// Sesi login admin. Yang disimpan hanya hash SHA-256 dari token di cookie.
@@ -59,9 +62,16 @@ model Book {
   year      Int
   stock     Int      @default(0)
   isbn      String
+  publisher String   @default("")
+  pages     Int?
+  synopsis  String   @default("")
+  coverUrl  String?
   createdAt DateTime @default(now())
+  loans        Loan[]
+  reservations Reservation[]
 
   @@index([category])
+  @@index([title])
 }
 
 model Slide {
@@ -83,4 +93,45 @@ model Image {
   data      Bytes
   size      Int
   createdAt DateTime @default(now())
+}
+
+enum ReservationStatus {
+  WAITING
+  READY
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+/// Peminjaman. Eksemplar tersedia = Book.stock - pinjaman aktif (returnedAt null) - reservasi READY.
+model Loan {
+  id         String    @id @default(cuid())
+  bookId     Int
+  book       Book      @relation(fields: [bookId], references: [id])
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  renewals   Int       @default(0)
+  fine       Int       @default(0)
+
+  @@index([userId, returnedAt])
+  @@index([bookId, returnedAt])
+  @@index([returnedAt, dueAt])
+}
+
+model Reservation {
+  id        String            @id @default(cuid())
+  bookId    Int
+  book      Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    ReservationStatus @default(WAITING)
+  createdAt DateTime          @default(now())
+  readyAt   DateTime?
+  holdUntil DateTime?
+
+  @@index([bookId, status])
+  @@index([userId, status])
 }

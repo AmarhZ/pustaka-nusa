@@ -39,35 +39,41 @@ export async function endSession(req: VercelRequest, res: VercelResponse): Promi
   res.setHeader('Set-Cookie', cookie('', 0));
 }
 
-export interface AdminUser { id: string; email: string }
+export interface SessionUser {
+  id: string; email: string; name: string; role: 'ADMIN' | 'STAFF' | 'MEMBER'; active: boolean; memberNo: string | null;
+}
 
-/** Sesi harus valid, belum kedaluwarsa, dan pemiliknya ADMIN yang aktif. */
-export async function getAdmin(req: VercelRequest): Promise<AdminUser | null> {
+/** Sesi valid & belum kedaluwarsa (peran apa pun). */
+export async function getSession(req: VercelRequest): Promise<SessionUser | null> {
   const token = sessionToken(req);
   if (!token || token.length > 100) return null;
   const s = await prisma().session.findUnique({
     where: { tokenHash: sha256(token) },
-    select: { expiresAt: true, user: { select: { id: true, email: true, role: true, active: true } } },
+    select: { expiresAt: true, user: { select: { id: true, email: true, name: true, role: true, active: true, memberNo: true } } },
   });
   if (!s || s.expiresAt <= new Date()) return null;
-  if (s.user.role !== 'ADMIN' || !s.user.active) return null;
-  return { id: s.user.id, email: s.user.email };
+  return s.user;
 }
 
-/** Pagar untuk API admin. Mengirim 401/403 sendiri dan mengembalikan null bila ditolak. */
-export async function requireAdmin(
-  req: VercelRequest,
-  res: VercelResponse,
-  opts: { write?: boolean } = {},
-): Promise<AdminUser | null> {
-  if (opts.write && !sameOrigin(req)) {
-    json(res, 403, { error: 'Origin tidak diizinkan' });
-    return null;
-  }
-  const admin = await getAdmin(req);
-  if (!admin) {
-    json(res, 401, { error: 'Sesi berakhir. Silakan masuk lagi.' });
-    return null;
-  }
-  return admin;
+export interface AdminUser { id: string; email: string }
+
+export async function getAdmin(req: VercelRequest): Promise<AdminUser | null> {
+  const u = await getSession(req);
+  return u && u.role === 'ADMIN' && u.active ? { id: u.id, email: u.email } : null;
 }
+
+async function guard(req: VercelRequest, res: VercelResponse, role: 'ADMIN' | 'MEMBER', write: boolean): Promise<SessionUser | null> {
+  if (write && !sameOrigin(req)) { json(res, 403, { error: 'Origin tidak diizinkan' }); return null; }
+  const u = await getSession(req);
+  if (!u || u.role !== role || !u.active) { json(res, 401, { error: 'Sesi berakhir. Silakan masuk lagi.' }); return null; }
+  return u;
+}
+
+/** Pagar API admin. Mengirim 401/403 sendiri dan mengembalikan null bila ditolak. */
+export async function requireAdmin(req: VercelRequest, res: VercelResponse, opts: { write?: boolean } = {}): Promise<AdminUser | null> {
+  const u = await guard(req, res, 'ADMIN', !!opts.write);
+  return u ? { id: u.id, email: u.email } : null;
+}
+/** Pagar API anggota. */
+export const requireMember = (req: VercelRequest, res: VercelResponse, opts: { write?: boolean } = {}): Promise<SessionUser | null> =>
+  guard(req, res, 'MEMBER', !!opts.write);

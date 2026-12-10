@@ -9,11 +9,25 @@ private/   admin.html (+ app.js hasil build) - hanya dilayani ke admin yang suda
 public/    situs publik: index.html, login.html, common.css, img/
 ```
 
+## Fitur
+- **Katalog**: pencarian (judul/penulis/penerbit/ISBN), filter kategori & "hanya tersedia", urutan, pagination "muat lebih banyak" (24 per halaman).
+- **Detail buku** `/buku?id=…`: sampul, sinopsis, penerbit, halaman, ketersediaan, buku terkait, tombol reservasi.
+- **Akun anggota**: `/daftar` (butuh persetujuan petugas), `/akun` (kartu anggota + kode QR, pinjaman, perpanjang, reservasi, riwayat).
+- **Admin**: Sirkulasi (pinjam/kembali/perpanjang, denda, daftar "siap diambil"), Laporan, impor/ekspor CSV, isi otomatis dari ISBN, unggah sampul, kelola anggota.
+
+## Aturan sirkulasi (ubah di `api/_lib/circ.ts`)
+Masa pinjam 14 hari · maks 5 pinjaman aktif · perpanjang maks 2x (tidak bila terlambat atau ada antrean) · denda Rp 500/hari (bagian hari dihitung 1 hari) · maks 3 reservasi · buku yang siap diambil ditahan 3 hari.
+`Book.stock` = jumlah eksemplar total; tersedia = stok - pinjaman aktif - reservasi yang sedang ditahan.
+
 ## Alur akses
 - `/`       publik: katalog + slider (data dari database lewat `/api/catalog`)
 - `/login`  halaman login terpisah (email + kata sandi)
+- `/akun`   anggota aktif (API `/api/member` menolak selain anggota)
 - `/admin`  hanya untuk User dengan `role = ADMIN` dan `active = true`; selain itu diarahkan ke `/login`.
             Semua `/api/books|slides|users|upload` juga menolak non-admin (401).
+
+## Memperbarui yang sudah di-deploy
+Cukup `git push`: build menjalankan `prisma migrate deploy` (tabel Loan/Reservation + kolom baru buku & anggota ditambahkan otomatis tanpa menghapus data).
 
 ## Keamanan
 - Kata sandi di-hash dengan scrypt; sesi disimpan di tabel `Session` (hanya hash token), cookie HttpOnly + Secure + SameSite=Strict, berlaku 12 jam.

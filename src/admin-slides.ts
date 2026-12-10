@@ -16,7 +16,7 @@ let previewUrl = '';
 const $err = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('#s-formcard .err'));
 
 /* ---------- Kompres gambar di browser ---------- */
-async function compress(file: File): Promise<Blob> {
+export async function compress(file: File): Promise<Blob> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Gunakan file JPG, PNG, atau WebP');
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1600 / bmp.width);

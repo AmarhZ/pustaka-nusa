@@ -1,7 +1,10 @@
 import {
-  createBook, deleteBook, listBooks, listUsers, logout, setUserActive, updateBook,
+  addMember, createBook, deleteBook, listBooks, listUsers, logout, lookupIsbn, setUserActive, updateBook, uploadImage,
 } from './api';
-import { initSlideAdmin, renderSlideList } from './admin-slides';
+import { initCirc, renderCirc } from './admin-circ';
+import { initCsv } from './admin-csv';
+import { renderReports } from './admin-reports';
+import { compress, initSlideAdmin, renderSlideList } from './admin-slides';
 import { $, $$, CATS, esc, fillCats, initTheme, toast, vt } from './shared';
 import type { Book, Category, User } from './shared';
 
@@ -24,6 +27,26 @@ const fi = $<HTMLInputElement>('#fi');
 const fy = $<HTMLInputElement>('#fy');
 const fs = $<HTMLInputElement>('#fs');
 const ftitle = $('#ftitle');
+const fp = $<HTMLInputElement>('#fp');
+const fpg = $<HTMLInputElement>('#fpg');
+const fsyn = $<HTMLTextAreaElement>('#fsyn');
+const fcover = $<HTMLInputElement>('#fcover');
+const fcprev = $<HTMLImageElement>('#fcprev');
+let coverUrl: string | null = null; // sampul tersimpan / hasil ISBN
+let coverBlob: Blob | null = null; // sampul baru yang belum diunggah
+let coverPreview = '';
+
+function paintCover(): void {
+  const src = coverPreview || coverUrl || '';
+  fcprev.src = src;
+  fcprev.hidden = !src;
+}
+function setCoverBlob(b: Blob | null): void {
+  if (coverPreview) URL.revokeObjectURL(coverPreview);
+  coverBlob = b;
+  coverPreview = b ? URL.createObjectURL(b) : '';
+  paintCover();
+}
 
 /** Jalankan aksi API; tampilkan pesan galat sebagai toast. */
 async function guard<T>(p: Promise<T>): Promise<T | undefined> {
@@ -42,6 +65,8 @@ function showTab(name: string): void {
     $$('[data-p]').forEach((p) => { p.hidden = p.dataset.p !== name; });
     if (name === 'dash') renderStats();
     if (name === 'banner') renderSlideList();
+    if (name === 'circ') void renderCirc();
+    if (name === 'reports') void renderReports();
   });
 }
 $$<HTMLButtonElement>('.side button').forEach((b) =>
@@ -62,7 +87,7 @@ function renderStats(): void {
   const out = books.filter((b) => !b.s).length;
   const cards: [string, number][] = [
     ['Judul', books.length],
-    ['Eksemplar tersedia', total],
+    ['Total eksemplar', total],
     ['Judul habis', out],
     ['Anggota aktif', users.filter((u) => u.r === 'Anggota' && u.on).length],
   ];
@@ -112,6 +137,8 @@ $('#abody').addEventListener('click', async (e: MouseEvent) => {
     fid.value = String(b.id);
     ft.value = b.t; fa.value = b.a; fc.value = b.c; fi.value = b.i;
     fy.value = String(b.y); fs.value = String(b.s);
+    fp.value = b.pub; fpg.value = b.pages ? String(b.pages) : ''; fsyn.value = b.syn;
+    setCoverBlob(null); coverUrl = b.cover; paintCover();
     ftitle.textContent = 'Edit Buku';
     showTab('form');
   }
@@ -129,6 +156,7 @@ function resetForm(): void {
   form.reset();
   fid.value = '';
   ftitle.textContent = 'Tambah Buku';
+  coverUrl = null; setCoverBlob(null); $('#fisbn-msg').textContent = '';
   $$('#bf .err').forEach((e) => { e.textContent = ''; });
 }
 $('#fr').addEventListener('click', resetForm);
@@ -144,7 +172,7 @@ function messageFor(f: Field): string {
 form.addEventListener('submit', async (e: SubmitEvent) => {
   e.preventDefault();
   let ok = true;
-  $$<Field>('#bf input:not([type=hidden]), #bf select').forEach((f) => {
+  $$<Field>('#bf input:not([type=hidden]):not([type=file]), #bf select').forEach((f) => {
     const msg = messageFor(f);
     const slot = f.parentElement?.querySelector('.err');
     if (slot) slot.textContent = msg;
@@ -152,9 +180,16 @@ form.addEventListener('submit', async (e: SubmitEvent) => {
   });
   if (!ok) return;
 
-  const data: Omit<Book, 'id'> = {
+  let cover = coverUrl;
+  if (coverBlob) {
+    const url = await guard(uploadImage(coverBlob));
+    if (!url) return;
+    cover = url;
+  }
+  const data: Omit<Book, 'id' | 'av'> = {
     t: ft.value.trim(), a: fa.value.trim(), c: fc.value as Category,
     i: fi.value, y: Number(fy.value), s: Number(fs.value),
+    pub: fp.value.trim(), pages: fpg.value ? Number(fpg.value) : null, syn: fsyn.value.trim(), cover,
   };
   const id = Number(fid.value);
   const saved = await guard(id ? updateBook(id, data) : createBook(data));
@@ -169,12 +204,23 @@ form.addEventListener('submit', async (e: SubmitEvent) => {
 /* ---------- Pengguna ---------- */
 function renderUsers(): void {
   $('#ubody').innerHTML = users
-    .map(
-      (u) => `<tr><td>${esc(u.n)}</td><td>${esc(u.e)}</td><td>${u.r}</td>
-<td><button class="btn sm ${u.on ? '' : 'ghost'}" data-u="${esc(u.id)}">${u.on ? 'Aktif' : 'Nonaktif'}</button></td></tr>`,
-    )
-    .join('') || '<tr><td colspan="4">Belum ada pengguna.</td></tr>';
+    .map((u) => {
+      const label = u.on ? 'Aktif' : u.r === 'Anggota' ? 'Setujui' : 'Nonaktif';
+      return `<tr><td>${esc(u.n)}</td><td>${esc(u.e)}</td><td>${esc(u.no ?? '-')}</td><td>${u.r}</td>
+<td><button class="btn sm ${u.on ? '' : 'ghost'}" data-u="${esc(u.id)}">${label}</button></td></tr>`;
+    })
+    .join('') || '<tr><td colspan="5">Belum ada pengguna.</td></tr>';
 }
+$('#mf').addEventListener('submit', async (e: SubmitEvent) => {
+  e.preventDefault();
+  const v = (id: string): string => $<HTMLInputElement>(id).value;
+  const u = await guard(addMember(v('#mname').trim(), v('#memail').trim(), v('#mpass')));
+  if (!u) return;
+  users = [...users, u];
+  $<HTMLFormElement>('#mf').reset();
+  toast(`Anggota ditambahkan: ${u.no ?? ''}`);
+  renderUsers();
+});
 $('#ubody').addEventListener('click', async (e: MouseEvent) => {
   const id = (e.target as HTMLElement).dataset.u;
   const user = users.find((u) => u.id === id);
@@ -186,11 +232,45 @@ $('#ubody').addEventListener('click', async (e: MouseEvent) => {
   renderStats();
 });
 
+/* ---------- Isi data lebih cepat: ISBN, sampul, CSV ---------- */
+function initBookExtras(): void {
+  fcover.addEventListener('change', async () => {
+    const f = fcover.files?.[0];
+    if (!f) return;
+    try { setCoverBlob(await compress(f)); } catch (e) { toast(e instanceof Error ? e.message : 'Gagal memproses gambar'); }
+  });
+  $('#fisbn').addEventListener('click', async () => {
+    const msg = $('#fisbn-msg');
+    const isbn = fi.value.replace(/[\s-]/g, '');
+    if (!/^(\d{10}|\d{13})$/.test(isbn)) { msg.textContent = 'Isi ISBN 10 atau 13 digit dulu.'; return; }
+    msg.textContent = 'Mencari…';
+    const info = await guard(lookupIsbn(isbn));
+    if (!info) { msg.textContent = 'Tidak ditemukan. Isi manual.'; return; }
+    fi.value = isbn;
+    if (!ft.value) ft.value = info.title;
+    if (!fa.value) fa.value = info.author;
+    if (!fy.value && info.year) fy.value = String(info.year);
+    if (!fc.value && CATS.includes(info.category as Category)) fc.value = info.category;
+    if (!fp.value) fp.value = info.publisher;
+    if (!fpg.value && info.pages) fpg.value = String(info.pages);
+    if (!fsyn.value) fsyn.value = info.synopsis;
+    if (!coverUrl && !coverBlob && info.coverUrl) { coverUrl = info.coverUrl; paintCover(); }
+    msg.textContent = `Terisi dari "${info.title}". Periksa kembali sebelum menyimpan.`;
+  });
+  initCsv(async () => {
+    books = (await guard(listBooks())) ?? books;
+    renderList();
+    renderStats();
+  });
+}
+
 /* ---------- Boot ---------- */
 async function main(): Promise<void> {
   initTheme();
   fillCats(acat, true);
   fillCats(fc, false);
+  initCirc();
+  initBookExtras();
   const [b, u] = await Promise.all([guard(listBooks()), guard(listUsers()), initSlideAdmin()]);
   books = b ?? [];
   users = u ?? [];

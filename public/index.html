@@ -17,7 +17,7 @@
 <header class="top"><div class="wrap">
  <a class="logo" href="#top">📚 Pustaka Nusa</a>
  <nav><a href="#layanan">Layanan</a><a href="#cari">Katalog</a><a href="#info">Informasi</a></nav>
- <div class="hactions"><button class="btn ghost sm" id="theme" aria-label="Ganti tema">🌓</button><a class="btn sm" href="/login" data-prefetch>Masuk Admin</a></div>
+ <div class="hactions"><button class="btn ghost sm" id="theme" aria-label="Ganti tema">🌓</button><a class="btn ghost sm" href="/daftar" data-prefetch>Daftar</a><a class="btn sm" href="/login" data-prefetch>Masuk</a></div>
 </div></header>
 <main id="top">
  <section class="wrap intro-wrap"><div class="intro">
@@ -63,16 +63,20 @@
  <section id="layanan" class="wrap"><h2 class="sec-title">Layanan untuk Anda</h2>
   <ul class="services">
    <li><a href="#cari"><span>🔎</span><b>Telusuri Katalog</b><small>Cari buku dan cek ketersediaan</small></a></li>
-   <li><a href="#info"><span>🔁</span><b>Perpanjang Pinjaman</b><small>Tanpa antre, kapan saja</small></a></li>
-   <li><a href="#info"><span>🪑</span><b>Reservasi Ruang Baca</b><small>Ruang tenang dan diskusi</small></a></li>
-   <li><a href="#info"><span>🎫</span><b>Kartu Anggota</b><small>Gratis untuk pelajar</small></a></li>
+   <li><a href="/akun" data-prefetch><span>🔁</span><b>Perpanjang Pinjaman</b><small>Tanpa antre, kapan saja</small></a></li>
+   <li><a href="#cari"><span>🔖</span><b>Reservasi Buku</b><small>Antre buku yang sedang dipinjam</small></a></li>
+   <li><a href="/daftar" data-prefetch><span>🎫</span><b>Kartu Anggota</b><small>Daftar gratis, kartu QR digital</small></a></li>
   </ul>
  </section>
 
  <section id="cari" class="wrap">
   <div class="sec-head"><h2 class="sec-title">Koleksi Buku</h2>
-   <div class="sec-tools"><span class="status" id="status" aria-live="polite"></span><button type="button" class="btn ghost sm" id="layout">⇔ Tata letak</button></div></div>
+   <div class="sec-tools"><span class="status" id="status" aria-live="polite"></span>
+    <select id="sort" aria-label="Urutkan"><option value="title">Judul A–Z</option><option value="new">Terbaru</option><option value="year">Tahun terbit</option></select>
+    <label class="chk"><input type="checkbox" id="avail"> Hanya tersedia</label>
+    <button type="button" class="btn ghost sm" id="layout">⇔ Tata letak</button></div></div>
   <ul class="books" id="books"></ul>
+  <div class="more"><button type="button" class="btn ghost" id="more" hidden>Muat lebih banyak</button></div>
  </section>
 
  <section id="info" class="wrap"><h2 class="sec-title">Kunjungi Kami</h2>
@@ -81,7 +85,7 @@
     <dl class="hrs"><dt>Senin – Jumat</dt><dd>08.00 – 20.00</dd><dt>Sabtu – Minggu</dt><dd>09.00 – 16.00</dd></dl></div>
    <div class="card"><h3>📍 Lokasi</h3>Jl. Pustaka No. 17, Timika, Papua Tengah</div>
    <div class="card"><h3>💻 Layanan Digital</h3>Katalog daring, perpanjangan mandiri, dan e-book.</div>
-   <div class="card dark"><h3>🎫 Jadi Anggota</h3>Pinjam hingga 5 buku selama 14 hari. Gratis untuk pelajar.<br><a class="btn" href="#cari" style="margin-top:.8rem;display:inline-block;text-decoration:none">Daftar Sekarang</a></div>
+   <div class="card dark"><h3>🎫 Jadi Anggota</h3>Pinjam hingga 5 buku selama 14 hari. Gratis untuk pelajar.<br><a class="btn" href="/daftar" style="margin-top:.8rem;display:inline-block;text-decoration:none">Daftar Sekarang</a></div>
   </div>
  </section>
 </main>
